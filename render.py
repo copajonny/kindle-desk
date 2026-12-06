@@ -352,8 +352,9 @@ for s, e, title, where in upcoming:
         text((W - M - pill_w / 2, y + 12 * S), "NEXT UP", f(10, 700), 255, anchor="mm")
     y += (74 if big else 58) * S
 
-# tasks
-y = 510 * S
+# tasks (start right below the agenda so short days leave room for more tasks)
+y = max(y + 28 * S, 420 * S)
+y = min(y, 510 * S)
 d.line((M, y - 22 * S, W - M, y - 22 * S), fill=RULE, width=1 * S)
 n = len(today_tasks)
 label(y, f"Today  ·  {n} task{'s' if n != 1 else ''}" if n else "Today")
