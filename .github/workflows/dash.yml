@@ -1,0 +1,48 @@
+name: Build dashboard
+
+on:
+  schedule:
+    - cron: "7,37 * * * *"   # every 30 minutes
+  workflow_dispatch:          # adds a "Run workflow" button for testing
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install tools
+        run: pip install pillow requests icalendar recurring-ical-events
+
+      - name: Get the font
+        run: curl -fsSL -o DMSans.ttf "https://github.com/google/fonts/raw/main/ofl/dmsans/DMSans%5Bopsz,wght%5D.ttf"
+
+      - name: Draw the dashboard
+        env:
+          TODOIST_TOKEN: ${{ secrets.TODOIST_TOKEN }}
+          GCAL_ICS_URL: ${{ secrets.GCAL_ICS_URL }}
+          DASH_FILE: ${{ secrets.DASH_FILE }}
+        run: python render.py
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - uses: actions/deploy-pages@v4
